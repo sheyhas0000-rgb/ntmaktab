@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Najot Ta'lim | Elite Admin Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --admin-bg: #030303;
+            --panel-bg: rgba(15, 15, 15, 0.85);
+            --accent-gold: linear-gradient(135deg, #D4AF37 0%, #F9E29D 50%, #B8860B 100%);
+        }
+
+        body {
+            background: var(--admin-bg);
+            color: var(--white-pure);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        #login-overlay {
+            position: fixed;
+            inset: 0;
+            background: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80') center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        #login-overlay::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(10px);
+        }
+
+        .login-card {
+            position: relative;
+            background: var(--panel-bg);
+            border: 1px solid var(--glass-border);
+            padding: 50px;
+            width: 400px;
+            text-align: center;
+            border-radius: 4px;
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.8);
+            animation: slideUp 0.8s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-card h2 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            background: var(--accent-gold);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #admin-pass {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            color: white;
+            text-align: center;
+            font-size: 1.2rem;
+            letter-spacing: 5px;
+            margin-bottom: 25px;
+        }
+
+        /* Dashboard Styles */
+        #admin-content {
+            padding: 40px 5%;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--glass-border);
+            padding: 30px;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+
+        .stat-card:hover {
+            border-color: var(--gold-primary);
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: var(--gray-light);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gold-primary);
+        }
+
+        .table-container {
+            background: var(--panel-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 25px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 20px;
+            text-align: left;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gray-light);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        td {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.9rem;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-type {
+            border: 1px solid var(--gold-primary);
+            color: var(--gold-primary);
+        }
+
+        .status-green {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+        }
+
+        .empty-msg {
+            padding: 50px;
+            text-align: center;
+            color: var(--gray-light);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Login -->
+    <div id="login-overlay">
+        <div class="login-card">
+            <h2>Elite Access</h2>
+            <input type="password" id="admin-pass" placeholder="••••••••">
+            <button onclick="checkPass()" class="btn btn-primary full-width">Unlock Dashboard</button>
+            <p id="error-msg" style="color: #ff4d4d; margin-top: 15px; display: none; font-size: 0.8rem;">Access Denied.
+                Incorrect Credential.</p>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="admin-content" style="display: none;">
+        <div class="dashboard-header">
+            <div>
+                <h1 style="font-size: 2.5rem;">Nazorat Markazi</h1>
+                <p style="color: var(--gray-light);">Xush kelibsiz, Boshqaruvchi</p>
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <button onclick="clearData()" class="btn btn-outline small">Ma'lumotlarni tozalash</button>
+                <button onclick="logout()" class="btn btn-primary small">Chiqish</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Jami Arizalar</h3>
+                <div class="value" id="total-records">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Yangi O'quvchilar</h3>
+                <div class="value" id="total-users">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Faol Sinflar</h3>
+                <div class="value">11</div>
+            </div>
+        </div>
+
+        <div class="table-container shadow">
+            <div class="table-header">
+                <h2 style="font-family: var(--font-body); font-size: 1.2rem;">So'nggi harakatlar</h2>
+                <span id="refresh-indicator" style="font-size: 0.7rem; color: #28a745; display: none;">● Updated in
+                    Real-time</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tur</th>
+                        <th>Ism / F.I.SH</th>
+                        <th>Sinf</th>
+                        <th>Email / Xabar</th>
+                        <th>IP Manzil</th>
+                        <th>Vaqt</th>
+                        <th>Holat</th>
+                        <th>Amallar</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-table-body">
+                    <!-- Data will be injected here -->
+                </tbody>
+            </table>
+            <div id="no-data" class="empty-msg" style="display: none;">
+                Hozircha hech qanday ma'lumot yo'q.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PASS = '09988709';
+
+        function checkPass() {
+            const val = document.getElementById('admin-pass').value;
+            if (val === PASS) {
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('admin-content').style.display = 'block';
+                localStorage.setItem('najot_admin_token', 'elite_' + Date.now());
+                loadAdminData();
+            } else {
+                const msg = document.getElementById('error-msg');
+                msg.style.display = 'block';
+                setTimeout(() => msg.style.display = 'none', 2000);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('najot_admin_token');
+            location.reload();
+        }
+
+        function clearData() {
+            if (confirm('Haqiqatdan ham barcha ma\'lumotlarni o\'chirmoqchimisiz?')) {
+                localStorage.removeItem('najot_records');
+                loadAdminData();
+            }
+        }
+
+        function loadAdminData() {
+            const records = JSON.parse(localStorage.getItem('najot_records') || '[]');
+            const tbody = document.getElementById('admin-table-body');
+            const noData = document.getElementById('no-data');
+
+            // Update Stats
+            document.getElementById('total-records').textContent = records.length;
+            document.getElementById('total-users').textContent = records.filter(r => r.type.includes('Ro\'yxatdan')).length;
+
+            if (records.length === 0) {
+                tbody.innerHTML = '';
+                noData.style.display = 'block';
+                return;
+            }
+
+            noData.style.display = 'none';
+            tbody.innerHTML = records.reverse().map(item => `
+                <tr>
+                    <td><span class="status status-type">${item.type}</span></td>
+                    <td><strong>${item.name || 'Noma\'lum'}</strong></td>
+                    <td style="color: var(--gold-primary); font-weight: 600;">${item.grade ? item.grade + '-sinf' : '-'}</td>
+                    <td><div style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.email || item.message || '-'}</div></td>
+                    <td style="font-family: monospace; color: var(--gold-primary);">${item.ip || '0.0.0.0'}</td>
+                    <td style="font-size: 0.8rem; color: var(--gray-light);">${item.timestamp}</td>
+                    <td><span class="status status-green">Muvaffaqiyatli</span></td>
+                    <td>
+                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${item.email || ''}&su=Najot Ta'lim Maktabi&body=Salom ${item.name || ''}," 
+                           target="_blank" class="btn btn-outline small" style="padding: 5px 10px; font-size: 0.7rem;">
+                           Bog'lanish
+                        </a>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Show refresh indicator
+            const ref = document.getElementById('refresh-indicator');
+            ref.style.display = 'inline';
+            setTimeout(() => ref.style.display = 'none', 3000);
+        }
+
+        window.onload = () => {
+            if (localStorage.getItem('najot_admin_token')) {
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('admin-content').style.display = 'block';
+                loadAdminData();
+            }
+            // Auto refresh
+            setInterval(() => {
+                if (localStorage.getItem('najot_admin_token')) loadAdminData();
+            }, 5000);
+        };
+    </script>
+</body>
+
+</html>
